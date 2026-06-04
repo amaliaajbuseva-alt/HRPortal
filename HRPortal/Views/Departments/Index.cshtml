@@ -1,0 +1,37 @@
+﻿@model IEnumerable<HRPortal.Models.Department>
+
+@{
+    ViewData["Title"] = "Отделы";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>🏢 Отделы компании</h1>
+    <a asp-action="Create" class="btn btn-primary">➕ Добавить отдел</a>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Название отдела</th>
+                    <th>Сотрудников</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.Employees.Count</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">✏️</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">🗑️</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

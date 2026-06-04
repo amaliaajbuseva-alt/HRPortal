@@ -1,0 +1,163 @@
+﻿@model HRPortal.Models.Employee
+
+@{
+    ViewData["Title"] = "Карточка сотрудника";
+    var canViewPersonal = ViewBag.CanViewPersonalData ?? false;
+    var canEdit = ViewBag.CanEdit ?? false;
+    var isOwnProfile = ViewBag.IsOwnProfile ?? false;
+    var isManager = ViewBag.IsManager ?? false;
+    var isHR = ViewBag.IsHR ?? false;
+    var isAdmin = ViewBag.IsAdmin ?? false;
+    var canViewWorkData = isAdmin || isHR || (isManager && Model.ManagerId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">👤 Карточка сотрудника</h3>
+                    @if (canEdit)
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light btn-sm">✏️ Редактировать</a>
+                    }
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Основная информация (видят все) -->
+                <h5 class="border-bottom pb-2">📋 Основная информация</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Фамилия</dt>
+                            <dd class="col-sm-8">@Model.LastName</dd>
+
+                            <dt class="col-sm-4">Имя</dt>
+                            <dd class="col-sm-8">@Model.FirstName</dd>
+
+                            <dt class="col-sm-4">Отчество</dt>
+                            <dd class="col-sm-8">@(Model.Patronymic ?? "—")</dd>
+
+                            <dt class="col-sm-4">Должность</dt>
+                            <dd class="col-sm-8">@(Model.Position ?? "—")</dd>
+
+                            <dt class="col-sm-4">Отдел</dt>
+                            <dd class="col-sm-8">@(Model.Department?.Name ?? "—")</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Email</dt>
+                            <dd class="col-sm-8">@Model.Email</dd>
+
+                            <dt class="col-sm-4">Рабочий телефон</dt>
+                            <dd class="col-sm-8">@(Model.WorkPhone ?? "—")</dd>
+
+                            @if (isOwnProfile || canViewPersonal)
+                            {
+                                <dt class="col-sm-4">Личный телефон</dt>
+                                <dd class="col-sm-8">@(Model.PersonalPhone ?? "—")</dd>
+
+                                <dt class="col-sm-4">Telegram</dt>
+                                <dd class="col-sm-8">@(Model.Telegram ?? "—")</dd>
+                            }
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Персональные данные (только Admin/HR) -->
+                @if (canViewPersonal)
+                {
+                    <h5 class="border-bottom pb-2 mt-3">🔒 Персональные данные</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Дата рождения</dt>
+                                <dd class="col-sm-8">@(Model.BirthDate?.ToShortDateString() ?? "—")</dd>
+
+                                <dt class="col-sm-4">Паспортные данные</dt>
+                                <dd class="col-sm-8">@(Model.PassportData ?? "—")</dd>
+
+                                <dt class="col-sm-4">СНИЛС</dt>
+                                <dd class="col-sm-8">@(Model.Snils ?? "—")</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">ИНН</dt>
+                                <dd class="col-sm-8">@(Model.Inn ?? "—")</dd>
+
+                                <dt class="col-sm-4">Семейное положение</dt>
+                                <dd class="col-sm-8">@(Model.MaritalStatus ?? "—")</dd>
+
+                                <dt class="col-sm-4">Адрес</dt>
+                                <dd class="col-sm-8">@(Model.Address ?? "—")</dd>
+                            </dl>
+                        </div>
+                    </div>
+                }
+
+                <!-- Трудовая информация (руководитель и выше) -->
+                @if (canViewWorkData)
+                {
+                    <h5 class="border-bottom pb-2 mt-3">💼 Трудовая информация</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Дата приема</dt>
+                                <dd class="col-sm-8">@(Model.HireDate?.ToShortDateString() ?? "—")</dd>
+
+                                <dt class="col-sm-4">Табельный номер</dt>
+                                <dd class="col-sm-8">@(Model.PersonnelNumber ?? "—")</dd>
+
+                                <dt class="col-sm-4">График работы</dt>
+                                <dd class="col-sm-8">@(Model.WorkSchedule ?? "—")</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Ставка</dt>
+                                <dd class="col-sm-8">@(Model.Rate.HasValue ? $"{Model.Rate.Value:F1}" : "—")</dd>
+
+                                <dt class="col-sm-4">Форма занятости</dt>
+                                <dd class="col-sm-8">@(Model.EmploymentType ?? "—")</dd>
+
+                                <dt class="col-sm-4">Руководитель</dt>
+                                <dd class="col-sm-8">@(Model.Manager?.FullName ?? "—")</dd>
+                            </dl>
+                        </div>
+                    </div>
+                }
+
+                <!-- Статус -->
+                <div class="alert @(Model.IsActive ? "alert-success" : "alert-secondary") mt-3">
+                    <strong>Статус:</strong> @(Model.IsActive ? "Активен" : "Уволен")
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Comment))
+                {
+                    <div class="alert alert-info mt-2">
+                        <strong>📝 Комментарий:</strong> @Model.Comment
+                    </div>
+                }
+            </div>
+            <div class="card-footer">
+                <a asp-action="Index" class="btn btn-secondary">← Назад к списку</a>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("HR"))
+                {
+                    <a asp-action="ManageRoles" asp-route-id="@Model.Id" class="btn btn-info btn-sm ms-2">
+                        👑 Управление ролями
+                    </a>
+                }
+
+                @if (canEdit)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm ms-2">
+                        ✏️ Редактировать
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

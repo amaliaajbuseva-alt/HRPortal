@@ -1,0 +1,116 @@
+﻿@using HRPortal.Extensions
+@model IEnumerable<HRPortal.Models.LeaveRequest>
+
+@{
+    ViewData["Title"] = "Согласование заявок";
+}
+
+<h1 class="mb-4">📋 Согласование заявок на отпуск</h1>
+
+<div class="card shadow">
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info text-center">
+                Нет заявок, ожидающих согласования.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Сотрудник</th>
+                            <th>Отдел</th>
+                            <th>Дата начала</th>
+                            <th>Дата окончания</th>
+                            <th>Кол-во дней</th>
+                            <th>Комментарий</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var days = (item.EndDate - item.StartDate).Days + 1;
+                            <tr>
+                                <td>@item.Employee?.FullName</td>
+                                <td>@(item.Employee?.Department?.Name ?? "—")</td>
+                                <td>@item.StartDate.ToString("dd.MM.yyyy")</td>
+                                <td>@item.EndDate.ToString("dd.MM.yyyy")</td>
+                                <td>@days</td>
+                                <td>@(item.Comment ?? "—")</td>
+                                <td>
+                                    @if (item.Status == LeaveRequestStatus.Pending)
+                                    {
+                                        <span class="badge bg-warning text-dark">⏳ Ожидает согласования</span>
+                                    }
+                                    else if (item.Status == LeaveRequestStatus.ApprovedByManager)
+                                    {
+                                        <span class="badge bg-info">✅ Согласована руководителем</span>
+                                    }
+                                    else if (item.Status == LeaveRequestStatus.Approved)
+                                    {
+                                        <span class="badge bg-success">✓ Утверждена HR</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">✗ Отклонена</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Status == LeaveRequestStatus.Pending && (User.IsInRole("Manager") || User.IsInRole("Admin") || User.IsInRole("HR")))
+                                    {
+                                        <form asp-action="ApproveByManager" asp-route-id="@item.Id" method="post" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Согласовать заявку?')">✅ Согласовать</button>
+                                        </form>
+
+                                        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal_@item.Id">❌ Отклонить</button>
+
+                                        <!-- Модальное окно для отклонения -->
+                                        <div class="modal fade" id="rejectModal_@item.Id" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <form asp-action="Reject" asp-route-id="@item.Id" method="post">
+                                                        @Html.AntiForgeryToken()
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Отклонение заявки</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <label class="form-label">Причина отклонения:</label>
+                                                            <textarea name="reason" class="form-control" rows="3" required></textarea>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                                                            <button type="submit" class="btn btn-danger">Отклонить</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    @if (item.Status == LeaveRequestStatus.ApprovedByManager && (User.IsInRole("Admin") || User.IsInRole("HR")))
+                                    {
+                                        <form asp-action="FinalApprove" asp-route-id="@item.Id" method="post" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-primary" onclick="return confirm('Утвердить заявку?')">✅ Утвердить</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+}

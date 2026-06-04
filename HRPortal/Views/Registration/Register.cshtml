@@ -1,0 +1,165 @@
+﻿@model HRPortal.Models.RegistrationRequest
+
+@{
+    ViewData["Title"] = "Регистрация нового сотрудника";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0">📝 Регистрация нового сотрудника</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Register">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="alert alert-info">
+                        <strong>ℹ️ Внимание!</strong> После заполнения всех данных ваша заявка будет отправлена на проверку HR-менеджеру.
+                        После одобрения вы сможете войти в систему.
+                    </div>
+
+                    <!-- Учётные данные -->
+                    <h5 class="border-bottom pb-2 mt-2">🔐 Учётные данные</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label fw-bold"></label>
+                            <input asp-for="Email" class="form-control" type="email" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Password" class="form-label fw-bold"></label>
+                            <input asp-for="Password" class="form-control" type="password" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                            <small class="text-muted">Минимум 6 символов</small>
+                        </div>
+                    </div>
+
+                    <!-- Основная информация -->
+                    <h5 class="border-bottom pb-2 mt-3">📋 Основная информация</h5>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="LastName" class="form-label fw-bold"></label>
+                            <input asp-for="LastName" class="form-control" />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="FirstName" class="form-label fw-bold"></label>
+                            <input asp-for="FirstName" class="form-control" />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Patronymic" class="form-label"></label>
+                            <input asp-for="Patronymic" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Position" class="form-label"></label>
+                            <input asp-for="Position" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DesiredDepartment" class="form-label">Желаемый отдел</label>
+                            <input asp-for="DesiredDepartment" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Контакты -->
+                    <h5 class="border-bottom pb-2 mt-3">📞 Контактные данные</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="WorkPhone" class="form-label"></label>
+                            <input asp-for="WorkPhone" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PersonalPhone" class="form-label"></label>
+                            <input asp-for="PersonalPhone" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Telegram" class="form-label"></label>
+                        <input asp-for="Telegram" class="form-control" />
+                    </div>
+
+                    <!-- Персональные данные -->
+                    <h5 class="border-bottom pb-2 mt-3 text-danger">🔒 Персональные данные (конфиденциально)</h5>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="BirthDate" class="form-label"></label>
+                            <input asp-for="BirthDate" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="PassportData" class="form-label"></label>
+                            <input asp-for="PassportData" class="form-control" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Snils" class="form-label"></label>
+                            <input asp-for="Snils" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Inn" class="form-label"></label>
+                            <input asp-for="Inn" class="form-control" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="MaritalStatus" class="form-label"></label>
+                            <select asp-for="MaritalStatus" class="form-control">
+                                <option value="">— Выберите —</option>
+                                <option>Холост/Не замужем</option>
+                                <option>Женат/Замужем</option>
+                                <option>Разведён(а)</option>
+                                <option>Вдовец/Вдова</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Address" class="form-label"></label>
+                            <input asp-for="Address" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Трудовая информация -->
+                    <h5 class="border-bottom pb-2 mt-3">💼 Трудовая информация</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="HireDate" class="form-label">Желаемая дата начала работы</label>
+                            <input asp-for="HireDate" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="WorkSchedule" class="form-label">График работы</label>
+                            <select asp-for="WorkSchedule" class="form-control">
+                                <option value="">— Выберите —</option>
+                                <option>5/2 (полный день)</option>
+                                <option>2/2 (сменный)</option>
+                                <option>Гибкий график</option>
+                                <option>Удалённая работа</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="EmploymentType" class="form-label">Форма занятости</label>
+                            <select asp-for="EmploymentType" class="form-control">
+                                <option value="">— Выберите —</option>
+                                <option>Полная занятость</option>
+                                <option>Частичная занятость</option>
+                                <option>Стажировка</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success w-100 py-2">📨 Отправить заявку на регистрацию</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

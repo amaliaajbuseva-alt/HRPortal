@@ -1,0 +1,85 @@
+﻿@using HRPortal.Extensions
+@model HRPortal.Models.LeaveRequest
+
+@{
+    ViewData["Title"] = "Детали заявки";
+    var days = (Model.EndDate - Model.StartDate).Days + 1;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h3 class="mb-0">📄 Детали заявки №@Model.Id</h3>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Дата начала</dt>
+                    <dd class="col-sm-8">@Model.StartDate.ToString("dd.MM.yyyy")</dd>
+
+                    <dt class="col-sm-4">Дата окончания</dt>
+                    <dd class="col-sm-8">@Model.EndDate.ToString("dd.MM.yyyy")</dd>
+
+                    <dt class="col-sm-4">Количество дней</dt>
+                    <dd class="col-sm-8">@days</dd>
+
+                    <dt class="col-sm-4">Комментарий</dt>
+                    <dd class="col-sm-8">@(Model.Comment ?? "—")</dd>
+
+                    <dt class="col-sm-4">Статус</dt>
+                    <dd class="col-sm-8">
+                        @{
+                            var statusClass = Model.Status switch
+                            {
+                                LeaveRequestStatus.Approved => "bg-success",
+                                LeaveRequestStatus.Rejected => "bg-danger",
+                                LeaveRequestStatus.ApprovedByManager => "bg-info",
+                                _ => "bg-warning text-dark"
+                            };
+                        }
+                        <span class="badge @statusClass" style="font-size: 1rem;">@Model.Status.GetDisplayName()</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Дата подачи</dt>
+                    <dd class="col-sm-8">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+
+                @if (!string.IsNullOrEmpty(Model.RejectionReason))
+                {
+                    <div class="alert alert-danger mt-3">
+                        <strong>❌ Причина отклонения:</strong><br />
+                        @Model.RejectionReason
+                    </div>
+                }
+
+                @if (Model.ApprovedByManager != null)
+                {
+                    <div class="alert alert-info mt-2">
+                        <strong>✅ Согласовал руководитель:</strong> @Model.ApprovedByManager.FullName
+                    </div>
+                }
+
+                @if (Model.ApprovedByHr != null)
+                {
+                    <div class="alert alert-success mt-2">
+                        <strong>✓ Утвердил HR:</strong> @Model.ApprovedByHr.FullName
+                    </div>
+                }
+            </div>
+            <div class="card-footer">
+                <a asp-action="Index" class="btn btn-secondary">← Назад к списку</a>
+
+                @if (Model.Status == LeaveRequestStatus.Pending)
+                {
+                    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('Вы уверены, что хотите отменить эту заявку?')">
+                            ❌ Отменить заявку
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

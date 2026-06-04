@@ -1,0 +1,276 @@
+﻿@model HRPortal.Models.Employee
+
+@{
+    ViewData["Title"] = "Редактирование сотрудника";
+    var isAdminOrHR = User.IsInRole("Admin") || User.IsInRole("HR");
+    var isManager = User.IsInRole("Manager");
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var isOwnProfile = currentUserId == Model.Id;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-header bg-warning">
+                <h3 class="mb-0">✏️ Редактирование сотрудника</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="Id" />
+
+                    <!-- ===== ОСНОВНАЯ ИНФОРМАЦИЯ ===== -->
+                    <h5 class="border-bottom pb-2 mt-2">📋 Основная информация</h5>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="LastName" class="form-label fw-bold"></label>
+                            <input asp-for="LastName" class="form-control" />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="FirstName" class="form-label fw-bold"></label>
+                            <input asp-for="FirstName" class="form-control" />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Patronymic" class="form-label"></label>
+                            <input asp-for="Patronymic" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Position" class="form-label fw-bold"></label>
+                            <input asp-for="Position" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label fw-bold"></label>
+                            <input asp-for="Email" class="form-control" readonly />
+                        </div>
+                    </div>
+
+                    <!-- ===== КОНТАКТЫ ===== -->
+                    <h5 class="border-bottom pb-2 mt-3">📞 Контактные данные</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="WorkPhone" class="form-label"></label>
+                            <input asp-for="WorkPhone" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PersonalPhone" class="form-label"></label>
+                            <input asp-for="PersonalPhone" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Telegram" class="form-label"></label>
+                        <input asp-for="Telegram" class="form-control" />
+                    </div>
+
+                    <!-- ===== ПЕРСОНАЛЬНЫЕ ДАННЫЕ (только Admin/HR) ===== -->
+                    @if (isAdminOrHR)
+                    {
+                        <h5 class="border-bottom pb-2 mt-3 text-danger">🔒 Персональные данные (конфиденциально)</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="BirthDate" class="form-label"></label>
+                                <input asp-for="BirthDate" type="date" class="form-control" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="PassportData" class="form-label"></label>
+                                <input asp-for="PassportData" class="form-control" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Snils" class="form-label"></label>
+                                <input asp-for="Snils" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Inn" class="form-label"></label>
+                                <input asp-for="Inn" class="form-control" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="MaritalStatus" class="form-label"></label>
+                                <input asp-for="MaritalStatus" class="form-control" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Address" class="form-label"></label>
+                                <input asp-for="Address" class="form-control" />
+                            </div>
+                        </div>
+                    }
+
+                    <!-- ===== ТРУДОВАЯ ИНФОРМАЦИЯ (только Admin/HR) ===== -->
+                    @if (isAdminOrHR)
+                    {
+                        <h5 class="border-bottom pb-2 mt-3">💼 Трудовая информация</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="HireDate" class="form-label"></label>
+                                <input asp-for="HireDate" type="date" class="form-control" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="TerminationDate" class="form-label"></label>
+                                <input asp-for="TerminationDate" type="date" class="form-control" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="PersonnelNumber" class="form-label"></label>
+                                <input asp-for="PersonnelNumber" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="WorkSchedule" class="form-label"></label>
+                                <input asp-for="WorkSchedule" class="form-control" placeholder="5/2, 2/2, гибкий..." />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Rate" class="form-label"></label>
+                                <input asp-for="Rate" class="form-control" type="number" step="0.25" placeholder="1.0" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="EmploymentType" class="form-label"></label>
+                                <select asp-for="EmploymentType" class="form-control">
+                                    <option value="">— Выберите —</option>
+                                    <option>Полная занятость</option>
+                                    <option>Частичная занятость</option>
+                                    <option>Удалённая работа</option>
+                                    <option>Стажировка</option>
+                                </select>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- ===== ОРГАНИЗАЦИОННАЯ СТРУКТУРА (только Admin/HR) ===== -->
+                    @if (isAdminOrHR)
+                    {
+                        <h5 class="border-bottom pb-2 mt-3">🏢 Организационная структура</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DepartmentId" class="form-label">Отдел</label>
+                                <select asp-for="DepartmentId" class="form-control">
+                                    <option value="">— Без отдела —</option>
+                                    @if (ViewBag.Departments != null)
+                                    {
+                                        foreach (var dept in ViewBag.Departments)
+                                        {
+                                            if (Model.DepartmentId == dept.Id)
+                                            {
+                                                <option value="@dept.Id" selected>@dept.Name</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@dept.Id">@dept.Name</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ManagerId" class="form-label">Руководитель</label>
+                                <select asp-for="ManagerId" class="form-control">
+                                    <option value="">— Без руководителя —</option>
+                                    @if (ViewBag.Managers != null)
+                                    {
+                                        foreach (var manager in ViewBag.Managers)
+                                        {
+                                            if (Model.ManagerId == manager.Id)
+                                            {
+                                                <option value="@manager.Id" selected>@manager.FullName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@manager.Id">@manager.FullName</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- ===== СТАТУС (только Admin/HR) ===== -->
+                    @if (isAdminOrHR)
+                    {
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="IsActive" class="form-label"></label>
+                                <select asp-for="IsActive" class="form-control">
+                                    <option value="true">Активен</option>
+                                    <option value="false">Уволен</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Comment" class="form-label"></label>
+                                <input asp-for="Comment" class="form-control" />
+                            </div>
+                        </div>
+                    }
+
+                    <!-- ===== ТОЛЬКО ДЛЯ РУКОВОДИТЕЛЯ ===== -->
+                    @if (isManager && !isAdminOrHR && Model.ManagerId == currentUserId)
+                    {
+                        <h5 class="border-bottom pb-2 mt-3">🏢 Управление подчинённым</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Position" class="form-label"></label>
+                                <input asp-for="Position" class="form-control" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DepartmentId" class="form-label">Отдел</label>
+                                <select asp-for="DepartmentId" class="form-control">
+                                    <option value="">— Без отдела —</option>
+                                    @if (ViewBag.Departments != null)
+                                    {
+                                        foreach (var dept in ViewBag.Departments)
+                                        {
+                                            if (Model.DepartmentId == dept.Id)
+                                            {
+                                                <option value="@dept.Id" selected>@dept.Name</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@dept.Id">@dept.Name</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- ===== ИНФОРМАЦИЯ О ПРАВАХ ===== -->
+                    <div class="alert alert-info mt-3">
+                        <strong>ℹ️ Информация о правах:</strong>
+                        @if (isAdminOrHR)
+                        {
+                            <span>Вы вошли как <strong>@(User.IsInRole("Admin") ? "Администратор" : "HR-менеджер")</strong>. Вам доступны все поля для редактирования.</span>
+                        }
+                        else if (isManager && Model.ManagerId == currentUserId)
+                        {
+                            <span>Вы вошли как <strong>руководитель</strong>. Вы можете редактировать должность и отдел подчинённого.</span>
+                        }
+                        else if (isOwnProfile)
+                        {
+                            <span>Вы редактируете свой профиль. Вы можете изменить только контактные данные.</span>
+                        }
+                        else
+                        {
+                            <span>У вас нет прав на редактирование этого сотрудника.</span>
+                        }
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-primary">💾 Сохранить изменения</button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

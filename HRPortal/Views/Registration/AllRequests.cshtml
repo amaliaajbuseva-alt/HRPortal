@@ -1,0 +1,141 @@
+﻿@using HRPortal.Extensions
+@model IEnumerable<HRPortal.Models.RegistrationRequest>
+
+@{
+    ViewData["Title"] = "История заявок на регистрацию";
+}
+
+<h1 class="mb-4">📜 История всех заявок на регистрацию</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        Нет заявок на регистрацию.
+    </div>
+}
+else
+{
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Дата заявки</th>
+                            <th>ФИО</th>
+                            <th>Email</th>
+                            <th>Должность</th>
+                            <th>Статус</th>
+                            <th>Дата обработки</th>
+                            <th>Причина отклонения</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var statusClass = item.Status switch
+                            {
+                                RequestStatus.Approved => "bg-success",
+                                RequestStatus.Rejected => "bg-danger",
+                                _ => "bg-warning text-dark"
+                            };
+                            <tr>
+                                <td>@item.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@item.LastName @item.FirstName @(item.Patronymic ?? "")</td>
+                                <td>@item.Email</td>
+                                <td>@(item.Position ?? "—")</td>
+                                <td><span class="badge @statusClass">@item.Status.GetDisplayName()</span></td>
+                                <td>@(item.ProcessedAt?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                                <td>@(item.RejectionReason ?? "—")</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#detailsModal_@item.Id">
+                                        📄 Детали
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <!-- Модальное окно с деталями заявки -->
+                            <div class="modal fade" id="detailsModal_@item.Id" tabindex="-1">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-info text-white">
+                                            <h5 class="modal-title">Детали заявки от @item.LastName @item.FirstName</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <dl class="row">
+                                                <dt class="col-sm-4">Email</dt>
+                                                <dd class="col-sm-8">@item.Email</dd>
+
+                                                <dt class="col-sm-4">ФИО</dt>
+                                                <dd class="col-sm-8">@item.LastName @item.FirstName @(item.Patronymic ?? "")</dd>
+
+                                                <dt class="col-sm-4">Должность</dt>
+                                                <dd class="col-sm-8">@(item.Position ?? "—")</dd>
+
+                                                <dt class="col-sm-4">Желаемый отдел</dt>
+                                                <dd class="col-sm-8">@(item.DesiredDepartment ?? "—")</dd>
+
+                                                <dt class="col-sm-4">Рабочий телефон</dt>
+                                                <dd class="col-sm-8">@(item.WorkPhone ?? "—")</dd>
+
+                                                <dt class="col-sm-4">Личный телефон</dt>
+                                                <dd class="col-sm-8">@(item.PersonalPhone ?? "—")</dd>
+
+                                                <dt class="col-sm-4">Telegram</dt>
+                                                <dd class="col-sm-8">@(item.Telegram ?? "—")</dd>
+
+                                                <dt class="col-sm-4">Дата рождения</dt>
+                                                <dd class="col-sm-8">@(item.BirthDate?.ToShortDateString() ?? "—")</dd>
+
+                                                <dt class="col-sm-4">Паспортные данные</dt>
+                                                <dd class="col-sm-8">@(item.PassportData ?? "—")</dd>
+
+                                                <dt class="col-sm-4">СНИЛС</dt>
+                                                <dd class="col-sm-8">@(item.Snils ?? "—")</dd>
+
+                                                <dt class="col-sm-4">ИНН</dt>
+                                                <dd class="col-sm-8">@(item.Inn ?? "—")</dd>
+
+                                                <dt class="col-sm-4">Семейное положение</dt>
+                                                <dd class="col-sm-8">@(item.MaritalStatus ?? "—")</dd>
+
+                                                <dt class="col-sm-4">Адрес</dt>
+                                                <dd class="col-sm-8">@(item.Address ?? "—")</dd>
+
+                                                <dt class="col-sm-4">Желаемая дата начала</dt>
+                                                <dd class="col-sm-8">@(item.HireDate?.ToShortDateString() ?? "—")</dd>
+
+                                                <dt class="col-sm-4">График работы</dt>
+                                                <dd class="col-sm-8">@(item.WorkSchedule ?? "—")</dd>
+
+                                                <dt class="col-sm-4">Форма занятости</dt>
+                                                <dd class="col-sm-8">@(item.EmploymentType ?? "—")</dd>
+
+                                                @if (item.Status == RequestStatus.Rejected && !string.IsNullOrEmpty(item.RejectionReason))
+                                                {
+                                                    <dt class="col-sm-4">Причина отклонения</dt>
+                                                    <dd class="col-sm-8 text-danger">@item.RejectionReason</dd>
+                                                }
+                                            </dl>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<a asp-action="PendingRequests" class="btn btn-primary mt-3">← Назад к текущим заявкам</a>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+}

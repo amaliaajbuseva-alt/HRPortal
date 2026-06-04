@@ -1,0 +1,88 @@
+﻿@{
+    ViewData["Title"] = "HR Портал";
+}
+
+@if (User.Identity.IsAuthenticated)
+{
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="alert alert-success">
+                <h4 class="mb-0">👋 Добро пожаловать, @User.Identity.Name!</h4>
+                <p class="mb-0 mt-1">Вы вошли в единую точку доступа к информации о сотрудниках.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="display-1 mb-3">👥</div>
+                    <h5 class="card-title">Сотрудники</h5>
+                    <p class="card-text">Просмотр списка сотрудников и их профилей</p>
+                    <a asp-controller="Employees" asp-action="Index" class="btn btn-primary">Перейти →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="display-1 mb-3">🏢</div>
+                    <h5 class="card-title">Отделы</h5>
+                    <p class="card-text">Управление структурой компании</p>
+                    <a asp-controller="Departments" asp-action="Index" class="btn btn-primary">Перейти →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="display-1 mb-3">📅</div>
+                    <h5 class="card-title">Заявки на отпуск</h5>
+                    <p class="card-text">Создание и отслеживание заявок</p>
+                    <a asp-controller="LeaveRequests" asp-action="Index" class="btn btn-primary">Перейти →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">ℹ️ О системе</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>HR-портал</strong> — единая точка доступа к информации о сотрудниках.</p>
+                    <p class="mb-0 small text-muted">Версия 1.0 | Разработано в рамках дипломной работы</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">📌 Важная информация</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">Все персональные данные защищены в соответствии с 152-ФЗ.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center">
+        <h1 class="display-4">🏢 HR Портал</h1>
+        <p class="lead">Единая точка доступа к информации о сотрудниках</p>
+        <hr class="my-4">
+        <p>Пожалуйста, войдите или зарегистрируйтесь для доступа к порталу.</p>
+        <div class="mt-4">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg me-2">🔐 Вход</a>
+            <a asp-controller="Registration" asp-action="Register" class="btn btn-success btn-lg">📝 Регистрация</a>
+        </div>
+    </div>
+}
